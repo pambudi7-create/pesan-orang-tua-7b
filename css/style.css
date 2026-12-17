@@ -85,3 +85,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{box-shadow:inset
 .srow details{margin-top:10px}.srow summary{cursor:pointer;color:var(--accent-d);font-weight:600;min-height:32px}
 .blk{margin-top:10px}.blk h4{margin:0 0 4px;font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+
+.guru-lock{position:fixed;right:14px;bottom:14px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;
+  border-radius:50%;font-size:.95rem;text-decoration:none;opacity:.35;background:transparent;transition:opacity .2s}
+.guru-lock:hover,.guru-lock:focus-visible{opacity:.9;outline:2px solid rgba(79,109,245,.5)}
