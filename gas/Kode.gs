@@ -172,7 +172,7 @@ function listNames_() {
   var rows = last > 1 ? sh.getRange(2, 1, last - 1, 2).getValues() : [];
   var list = rows.map(function (r) { return { id: String(r[0]), nama: String(r[1]) }; })
     .sort(function (a, b) { return a.nama.localeCompare(b.nama, 'id'); });
-  cache.put('names', JSON.stringify(list), 21600);
+  if (list.length) cache.put('names', JSON.stringify(list), 21600);
   return ok_(list);
 }
 
