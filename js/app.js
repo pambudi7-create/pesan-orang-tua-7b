@@ -1,9 +1,8 @@
 (() => {
   const $ = id => document.getElementById(id);
   const SAPAAN = ['Ayah dan Ibu', 'Ibu', 'Ayah', 'Bunda', 'Papa dan Mama', 'Wali'];
-  const MIN_KATA_ASLI = 10, MIN_KATA_FINAL = 25;
-  const S = { token: null, profile: null, status: 'Belum', sisa: 8, dirty: false, saving: false,
-    undo: null, timer: null, lastSent: '', busy: false };
+  const MIN_KATA_FINAL = 25;
+  const S = { token: null, profile: null, status: 'Belum', dirty: false, saving: false, timer: null, lastSent: '' };
 
   // ---------- util ----------
   const words = t => (t.trim() ? t.trim().split(/\s+/).length : 0);
@@ -15,19 +14,22 @@
     if (on) { btn.dataset.l = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="spin"></span> ' + label; }
     else { btn.innerHTML = btn.dataset.l || btn.innerHTML; btn.disabled = false; }
   }
-  const form = () => ({ citaCita: $('cita').value.trim(), sapaan: sapaanValue(), teks: $('teks').value });
-  const snapshot = () => JSON.stringify(form());
+  const titleCase = s => s.toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase());
+  const panggilan = () => titleCase((S.profile.panggilan || S.profile.nama.split(' ')[0] || '').trim());
 
-  // ---------- login ----------
+  // ---------- sapaan ----------
   SAPAAN.forEach(s => $('sapaan').add(new Option(s, s)));
   $('sapaan').add(new Option('Lainnya (tulis sendiri)', '__lain'));
-  function sapaanValue() { return $('sapaan').value === '__lain' ? $('sapaan-lain').value.trim() : $('sapaan').value; }
+  const sapaanValue = () => $('sapaan').value === '__lain' ? $('sapaan-lain').value.trim() : $('sapaan').value;
   function setSapaan(v) {
     v = v || 'Ayah dan Ibu';
     if (SAPAAN.includes(v)) { $('sapaan').value = v; $('sapaan-lain').hidden = true; $('sapaan-lain').value = ''; }
     else { $('sapaan').value = '__lain'; $('sapaan-lain').value = v; $('sapaan-lain').hidden = false; }
   }
+  const form = () => ({ citaCita: $('cita').value.trim(), sapaan: sapaanValue(), teks: $('teks').value });
+  const snapshot = () => JSON.stringify(form());
 
+  // ---------- login ----------
   async function loadNames() {
     if (!/^https:\/\//.test(GAS_URL)) { $('nama').innerHTML = '<option value="">URL server belum diisi</option>'; return; }
     const r = await API.call('listNames');
@@ -61,22 +63,23 @@
 
   // ---------- masuk ke layar sesuai status ----------
   function enter(p) {
-    S.status = p.status; S.sisa = p.sisaJatah;
+    S.status = p.status;
     if (p.status === 'Final') return showLocked(p);
-    let f = { citaCita: p.citaCita, sapaan: p.sapaan, teks: p.teks };
+    let f = { citaCita: p.citaCita, sapaan: p.sapaan, teks: p.teks }, inti = '';
     // pulihkan cadangan lokal bila lebih baru
     try {
       const b = JSON.parse(localStorage.getItem(lsKey()) || 'null');
-      const srv = p.updatedAt ? Date.parse(p.updatedAt) : 0;
-      if (b && b.ts > srv && (b.citaCita !== f.citaCita || b.teks !== f.teks)) { f = b; S.dirty = true; }
+      if (b) {
+        inti = b.inti || '';
+        const srv = p.updatedAt ? Date.parse(p.updatedAt) : 0;
+        if (b.ts > srv && (b.citaCita !== f.citaCita || b.teks !== f.teks)) { f = b; S.dirty = true; }
+      }
     } catch (e) {}
-    $('cita').value = f.citaCita || ''; setSapaan(f.sapaan); $('teks').value = f.teks || '';
-    $('hi').textContent = 'Halo, ' + S.profile.nama.split(' ')[0].toLowerCase().replace(/^./, c => c.toUpperCase()) + '!';
-    S.undo = null; $('btn-undo').hidden = true;
+    $('cita').value = f.citaCita || ''; setSapaan(f.sapaan); $('teks').value = f.teks || ''; $('inti').value = inti;
+    $('hi').textContent = 'Halo, ' + panggilan() + '!';
     S.lastSent = S.dirty ? '' : snapshot();
     refresh(); show('s-edit');
-    if (S.dirty) scheduleSave(500);
-    else setChip('Tersimpan');
+    if (S.dirty) scheduleSave(500); else setChip('Tersimpan');
   }
 
   function showLocked(p) {
@@ -86,30 +89,58 @@
     show('s-locked');
   }
 
+  // ---------- prompt Gemini ----------
+  function buildPrompt() {
+    const f = form();
+    const untuk = (f.sapaan || 'Ayah dan Ibu').toLowerCase() + ' saya';
+    const inti = $('inti').value.trim() || '[tulis intinya di kotak di atas]';
+    return 'Nama saya ' + panggilan() + ', saya siswa kelas 7B di SMPN 6 Yogyakarta.' +
+      (f.citaCita ? ' Cita-cita saya adalah ' + f.citaCita + '.' : '') + '\n\n' +
+      'Bantu saya membuat pesan untuk ' + untuk + '. Intinya yang ingin saya sampaikan:\n"' + inti + '"\n\n' +
+      'Aturan:\n' +
+      '- Tambahkan doa agar beliau sehat selalu, panjang umur, dan doa-doa baik lainnya. (Jika saya menyebut beliau sudah meninggal, ganti dengan doa agar beliau tenang dan bahagia.)\n' +
+      '- Buat pesannya rapi, menyentuh, dan tertulis alami seperti ditulis oleh anak kelas 7 SMP.\n' +
+      '- Tulis dari sudut pandang saya ("aku"). Jangan menambah kejadian atau fakta yang tidak saya sebutkan.\n' +
+      '- Panjangnya sekitar 100-150 kata. Tanpa judul dan tanpa emoji. Tulis hanya teks pesannya.\n\n' +
+      'Setelah pesannya jadi, tawarkan pilihan perbaikan dengan angka: 1) lebih menyentuh, 2) lebih panjang, 3) lebih singkat, 4) lebih sopan, 5) lebih ceria. Saya juga boleh mengetik permintaan sendiri.';
+  }
+  function refreshPrompt() { $('prompt').value = buildPrompt(); }
+
+  $('btn-copy').onclick = async () => {
+    const text = buildPrompt();
+    if (!$('inti').value.trim()) { toast('Tulis dulu intinya di kotak di atas ya.'); $('inti').focus(); return; }
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {}
+    if (!ok) {
+      const ta = $('prompt'); ta.value = text; ta.removeAttribute('readonly'); ta.focus(); ta.select();
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      ta.setAttribute('readonly', ''); ta.blur();
+    }
+    toast(ok ? 'Prompt tersalin. Sekarang tekan Buka Gemini.' : 'Gagal menyalin. Tahan dan salin manual dari kotak prompt.');
+  };
+
   // ---------- editor ----------
   function setChip(t) { $('save-chip').textContent = t; }
+  function backup() {
+    try { localStorage.setItem(lsKey(), JSON.stringify(Object.assign(form(), { inti: $('inti').value, ts: Date.now() }))); } catch (e) {}
+  }
   function refresh() {
-    const t = $('teks').value, n = words(t);
-    $('cnt').textContent = n + ' kata · ' + t.length + '/1200';
+    const t = $('teks').value;
+    $('cnt').textContent = words(t) + ' kata · ' + t.length + '/1200';
     $('banner').hidden = !S.dirty;
-    const ai = $('btn-ai');
-    const cukup = n >= MIN_KATA_ASLI;
-    ai.disabled = S.busy || !cukup || S.sisa <= 0;
-    $('ai-hint').textContent = S.sisa <= 0 ? 'Jatah Rapikan habis. Kamu masih bisa mengedit sendiri.'
-      : !cukup ? 'Tulis dulu minimal ' + MIN_KATA_ASLI + ' kata dengan kata-katamu sendiri (kurang ' + (MIN_KATA_ASLI - n) + ' kata). Sisa jatah: ' + S.sisa + ' kali.'
-      : 'Sisa jatah Rapikan: ' + S.sisa + ' kali.';
+    refreshPrompt();
   }
   function onEdit() {
     S.dirty = snapshot() !== S.lastSent;
-    try { localStorage.setItem(lsKey(), JSON.stringify(Object.assign(form(), { ts: Date.now() }))); } catch (e) {}
+    backup();
     setChip(S.dirty ? 'Belum tersimpan' : 'Tersimpan');
     refresh();
     if (S.dirty) scheduleSave(3000);
   }
-  ['cita', 'sapaan', 'teks'].forEach(id => $(id).addEventListener('input', onEdit));
+  ['cita', 'teks'].forEach(id => $(id).addEventListener('input', onEdit));
+  $('inti').addEventListener('input', () => { backup(); refreshPrompt(); });
   $('sapaan').addEventListener('change', () => { $('sapaan-lain').hidden = $('sapaan').value !== '__lain'; if (!$('sapaan-lain').hidden) $('sapaan-lain').focus(); onEdit(); });
   $('sapaan-lain').addEventListener('input', onEdit);
-  document.querySelectorAll('.pill').forEach(b => b.onclick = () => { $('permintaan').value = b.dataset.p; });
 
   function scheduleSave(ms) { clearTimeout(S.timer); S.timer = setTimeout(save, ms); }
   async function save() {
@@ -133,28 +164,6 @@
     if (r.success) enter(r.data.pesan);
   }
   window.addEventListener('beforeunload', e => { if (S.dirty) { e.preventDefault(); e.returnValue = ''; } });
-
-  // ---------- AI ----------
-  $('btn-ai').onclick = async () => {
-    if (S.busy) return;
-    clearTimeout(S.timer); await save();
-    const before = $('teks').value;
-    S.busy = true; const btn = $('btn-ai'); setBusy(btn, true, 'AI sedang menulis… ±5–15 detik'); $('btn-final').disabled = true;
-    const r = await API.call('generate', { token: S.token, permintaan: $('permintaan').value.trim(), teks: before, sapaan: sapaanValue() },
-      () => toast('Server sedang ramai, mencoba lagi…'));
-    S.busy = false; setBusy(btn, false); $('btn-final').disabled = false;
-    if (r.success) {
-      S.undo = before; $('btn-undo').hidden = false;
-      $('teks').value = r.data.hasil; S.sisa = r.data.sisaJatah; onEdit();
-    } else if (r.code === 'UNAUTHORIZED') { toast(r.message); logout(); }
-    else if (r.code === 'LOCKED') { toast(r.message); await reload(); }
-    else toast(r.message);
-    refresh();
-  };
-  $('btn-undo').onclick = () => {
-    if (S.undo == null) return;
-    $('teks').value = S.undo; S.undo = null; $('btn-undo').hidden = true; onEdit();
-  };
 
   // ---------- kirim final ----------
   $('btn-final').onclick = () => {

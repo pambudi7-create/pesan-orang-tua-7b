@@ -73,14 +73,9 @@
     const meta = [];
     if (r.citaCita) meta.push('Cita-cita: ' + r.citaCita);
     if (r.sapaan) meta.push('Untuk: ' + r.sapaan);
-    if (r.jumlahGenerate) meta.push('Rapikan AI: ' + r.jumlahGenerate + '×');
     if (r.finalAt) meta.push('Dikirim: ' + fmt(r.finalAt)); else if (r.updatedAt) meta.push('Terakhir diubah: ' + fmt(r.updatedAt));
     if (meta.length) det.append(el('p', { class: 'hint', text: meta.join(' · ') }));
-    // "asli" = tulisan siswa sebelum AI; bila belum pernah memakai AI, tampilkan draft sebagai tulisannya
-    det.append(block('Tulisan asli siswa' + (r.pesanAsli ? '' : ' (belum memakai AI)'), r.pesanAsli || (r.status !== 'Final' ? r.draft : '')));
-    det.append(block('Permintaan ke AI (terakhir)', r.permintaan));
-    det.append(block('Hasil AI terakhir', r.hasilAI));
-    det.append(block(r.status === 'Final' ? 'Pesan Final' : 'Draft terbaru', r.status === 'Final' ? r.pesanFinal : (r.pesanAsli ? r.draft : '')));
+    det.append(block(r.status === 'Final' ? 'Pesan Final' : 'Draft terbaru', r.status === 'Final' ? r.pesanFinal : r.draft));
     if (det.children.length === 1) det.append(el('p', { class: 'hint', text: 'Belum ada tulisan.' }));
     return el('div', { class: 'srow' }, head, det);
   }

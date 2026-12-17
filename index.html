@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#e0e5ec">
 <title>Pesan untuk Orang Tua · 7B</title>
-<link rel="stylesheet" href="css/style.css?v=4">
+<link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
 <main class="wrap">
@@ -36,37 +36,46 @@
       <button class="btn small" id="btn-out" type="button">Keluar</button>
     </header>
     <ol class="steps" aria-label="Langkah">
-      <li class="on">1 Tulis</li><li>2 Rapikan</li><li>3 Kirim</li>
+      <li class="on">1 Isi data</li><li>2 Gemini</li><li>3 Edit &amp; kirim</li>
     </ol>
     <div id="banner" class="banner" hidden>⚠ Belum disimpan</div>
 
     <div class="card">
+      <h2>1 · Isi datamu</h2>
       <label for="cita">Cita-citaku</label>
       <input id="cita" type="text" maxlength="100" placeholder="Contoh: Dokter, Guru, Programmer">
       <label for="sapaan">Pesan ini untuk</label>
       <select id="sapaan"></select>
       <input id="sapaan-lain" type="text" maxlength="30" placeholder="Tulis sendiri, contoh: Bude" aria-label="Sapaan tulis sendiri" hidden style="margin-top:10px">
-      <label for="teks">Pesanku</label>
-      <textarea id="teks" rows="9" maxlength="1200" placeholder="Tulis dengan kata-katamu sendiri…"></textarea>
-      <div class="count"><span id="cnt">0 kata · 0/1200</span></div>
     </div>
 
     <div class="card">
-      <label for="permintaan">✨ Rapikan dengan AI</label>
-      <textarea id="permintaan" rows="3" maxlength="200" placeholder="Tulis permintaanmu ke AI, boleh dikosongkan. Contoh: buat lebih menyentuh dan lebih panjang"></textarea>
-      <div class="chips" aria-label="Contoh permintaan">
-        <button type="button" class="pill" data-p="Buat lebih menyentuh dan lebih panjang">Lebih menyentuh &amp; panjang</button>
-        <button type="button" class="pill" data-p="Rapikan saja ejaan dan kalimatnya, jangan banyak diubah">Rapikan saja</button>
-        <button type="button" class="pill" data-p="Buat lebih sopan dan penuh rasa hormat">Lebih sopan</button>
-        <button type="button" class="pill" data-p="Buat lebih ceria dan penuh semangat">Lebih ceria</button>
-        <button type="button" class="pill" data-p="Buat lebih singkat">Lebih singkat</button>
-      </div>
-      <p class="note" id="ai-note">ℹ️ Syarat: tulis dulu <strong>minimal 10 kata</strong> di kotak Pesanku, baru tombol Rapikan aktif. Kalau permintaan dikosongkan, AI membuat pesanmu lebih menyentuh dan lebih panjang.</p>
+      <h2>2 · Buat pesan dengan Gemini</h2>
+      <label for="inti">Apa yang ingin kamu sampaikan? (tulis singkat dengan kata-katamu sendiri)</label>
+      <textarea id="inti" rows="4" maxlength="600" placeholder="Contoh: Terima kasih sudah merawatku. Maaf kadang aku nakal dan malas belajar. Aku akan belajar lebih rajin."></textarea>
+
+      <label for="prompt">Prompt untuk Gemini (otomatis, sudah berisi namamu)</label>
+      <textarea id="prompt" rows="8" readonly></textarea>
       <div class="row">
-        <button class="btn" id="btn-ai" type="button">✨ Rapikan</button>
-        <button class="btn" id="btn-undo" type="button" hidden>↩ Kembalikan tulisanku</button>
+        <button class="btn primary" id="btn-copy" type="button">📋 Salin prompt</button>
+        <a class="btn" id="btn-gemini" href="https://gemini.google.com/app" target="_blank" rel="noopener">Buka Gemini ↗</a>
       </div>
-      <p class="hint" id="ai-hint"></p>
+
+      <ol class="how">
+        <li>Tulis intinya di kotak atas. Prompt di bawahnya ikut berubah otomatis.</li>
+        <li>Tekan <strong>📋 Salin prompt</strong>.</li>
+        <li>Tekan <strong>Buka Gemini ↗</strong>. Di kotak obrolan Gemini, tahan lalu pilih <strong>Tempel</strong> (di laptop: Ctrl+V), lalu kirim.</li>
+        <li>Gemini membuat pesan. Kalau belum cocok, balas dengan angka pilihan yang ditawarkan Gemini, atau ketik sendiri, misalnya "buat lebih panjang".</li>
+        <li>Kalau sudah suka, tekan tombol <strong>salin</strong> di bawah jawaban Gemini, lalu kembali ke halaman ini.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h2>3 · Tempel, edit, lalu kirim</h2>
+      <label for="teks">Pesanku</label>
+      <textarea id="teks" rows="10" maxlength="1200" placeholder="Tempel pesan dari Gemini di sini, atau tulis sendiri…"></textarea>
+      <div class="count"><span id="cnt">0 kata · 0/1200</span></div>
+      <p class="note">✍️ <strong>Edit dulu ya.</strong> Baca pelan-pelan. Ubah kata yang bukan gayamu, hapus bagian yang tidak benar, dan tambahkan hal yang ingin kamu sampaikan. Pesan ini akan dibaca orang tuamu.</p>
     </div>
 
     <button class="btn primary big" id="btn-final" type="button">Kirim Final</button>
@@ -102,8 +111,8 @@
 </div>
 
 <div id="toast" class="toast" hidden></div>
-<script src="js/config.js?v=4"></script>
-<script src="js/api.js?v=4"></script>
-<script src="js/app.js?v=4"></script>
+<script src="js/config.js?v=5"></script>
+<script src="js/api.js?v=5"></script>
+<script src="js/app.js?v=5"></script>
 </body>
 </html>
