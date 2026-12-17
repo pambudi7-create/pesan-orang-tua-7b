@@ -1,2 +1,2 @@
-// URL Web App Google Apps Script (boleh publik). Isi setelah deploy.
-const GAS_URL = 'GANTI_DENGAN_URL_WEB_APP_ANDA';
+// URL Web App Google Apps Script (boleh publik).
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbyxXxkzb_c4HcObzlcnP02rEE8y5AfYD105qvr_l8JPiWxvBu95Hl0h9p91OyRibHooOQ/exec';
