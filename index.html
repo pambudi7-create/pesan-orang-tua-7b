@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#e0e5ec">
+<title>Pesan untuk Orang Tua · 7B</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="wrap">
+
+  <!-- LOGIN -->
+  <section id="s-login" class="screen">
+    <div class="card">
+      <div class="logo" aria-hidden="true">💌</div>
+      <h1>Pesan untuk Orang Tua</h1>
+      <p class="sub">Kelas 7B · SMPN 6 Yogyakarta</p>
+      <form id="f-login" autocomplete="off">
+        <label for="nama">Namamu</label>
+        <select id="nama" required><option value="">Memuat daftar nama…</option></select>
+        <label for="pw">Password</label>
+        <input id="pw" type="password" inputmode="numeric" autocomplete="off" placeholder="Ketik passwordmu" required>
+        <p id="login-err" class="err" role="alert" hidden></p>
+        <button class="btn primary" id="btn-login" type="submit">Masuk</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- EDITOR -->
+  <section id="s-edit" class="screen" hidden>
+    <header class="top">
+      <div><strong id="hi">Halo!</strong><div class="chip" id="save-chip">—</div></div>
+      <button class="btn small" id="btn-out" type="button">Keluar</button>
+    </header>
+    <ol class="steps" aria-label="Langkah">
+      <li class="on">1 Tulis</li><li>2 Rapikan</li><li>3 Kirim</li>
+    </ol>
+    <div id="banner" class="banner" hidden>⚠ Belum disimpan</div>
+
+    <div class="card">
+      <label for="cita">Cita-citaku</label>
+      <input id="cita" type="text" maxlength="100" placeholder="Contoh: Dokter, Guru, Programmer">
+      <label for="sapaan">Pesan ini untuk</label>
+      <select id="sapaan"></select>
+      <label for="teks">Pesanku</label>
+      <textarea id="teks" rows="9" maxlength="1200" placeholder="Tulis dengan kata-katamu sendiri…"></textarea>
+      <div class="count"><span id="cnt">0 kata · 0/1200</span></div>
+    </div>
+
+    <div class="card">
+      <label for="gaya">✨ Rapikan dengan AI</label>
+      <select id="gaya">
+        <option value="rapikan">Rapikan saja</option>
+        <option value="panjang">Lebih panjang</option>
+        <option value="menyentuh">Lebih menyentuh</option>
+        <option value="singkat">Lebih singkat</option>
+        <option value="sopan">Lebih sopan</option>
+        <option value="ceria">Lebih ceria</option>
+      </select>
+      <div class="row">
+        <button class="btn" id="btn-ai" type="button">✨ Rapikan</button>
+        <button class="btn" id="btn-undo" type="button" hidden>↩ Kembalikan tulisanku</button>
+      </div>
+      <p class="hint" id="ai-hint"></p>
+    </div>
+
+    <button class="btn primary big" id="btn-final" type="button">Kirim Final</button>
+  </section>
+
+  <!-- TERKUNCI -->
+  <section id="s-locked" class="screen" hidden>
+    <div class="card center">
+      <div class="logo" aria-hidden="true">✅</div>
+      <h2>Pesan terkirim</h2>
+      <p class="chip lock" id="lock-chip">🔒 Terkunci</p>
+      <p class="sub" id="lock-cita"></p>
+      <div class="paper" id="lock-teks"></div>
+      <button class="btn small" id="btn-out2" type="button">Keluar</button>
+    </div>
+  </section>
+</main>
+
+<!-- PRATINJAU FINAL -->
+<div id="modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="m-title">
+  <div class="card sheet">
+    <h2 id="m-title">Periksa pesanmu</h2>
+    <p class="sub" id="m-cita"></p>
+    <div class="paper" id="m-teks"></div>
+    <p class="warn">Setelah dikirim, pesan <strong>tidak bisa diubah</strong>.</p>
+    <label class="chk"><input type="checkbox" id="m-ok"> <span>Saya sudah membaca ulang pesanku</span></label>
+    <p id="m-err" class="err" role="alert" hidden></p>
+    <div class="row">
+      <button class="btn" id="m-back" type="button">Kembali</button>
+      <button class="btn primary" id="m-send" type="button" disabled>Kirim</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
