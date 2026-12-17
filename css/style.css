@@ -62,3 +62,26 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{box-shadow:inset
 .spin{width:16px;height:16px;border:2px solid var(--muted);border-top-color:transparent;border-radius:50%;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spin{animation-duration:2s}.btn{transition:none}}
+
+.note{font-size:.85rem;color:var(--text);margin:14px 0 0;padding:10px 12px;border-radius:12px;
+  box-shadow:inset 3px 3px 6px var(--sh-d),inset -3px -3px 6px var(--sh-l)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pill{border:0;background:var(--bg);color:var(--text);font:inherit;font-size:.82rem;padding:8px 12px;min-height:36px;border-radius:999px;
+  cursor:pointer;box-shadow:3px 3px 6px var(--sh-d),-3px -3px 6px var(--sh-l)}
+.pill:active,.pill.on{box-shadow:inset 2px 2px 4px var(--sh-d),inset -2px -2px 4px var(--sh-l);color:var(--accent-d)}
+.pill:focus-visible{outline:3px solid rgba(79,109,245,.55);outline-offset:2px}
+/* dashboard guru */
+.wide{max-width:900px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.stat{text-align:center;padding:14px 6px;border-radius:18px;box-shadow:inset 4px 4px 8px var(--sh-d),inset -4px -4px 8px var(--sh-l)}
+.stat b{display:block;font-size:1.6rem}
+.stat.f b{color:var(--ok)}.stat.d b{color:var(--warn)}
+.srow{border-radius:18px;margin-bottom:14px;padding:12px 14px;box-shadow:6px 6px 12px var(--sh-d),-6px -6px 12px var(--sh-l)}
+.shead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.shead .nm{flex:1;min-width:150px;font-weight:600}
+.shead input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
+.tag{font-size:.75rem;padding:3px 10px;border-radius:999px;font-weight:700}
+.tag.Final{background:#c9efdc;color:#1b6b47}.tag.Draft{background:#fff0c2;color:#7a5200}.tag.Belum{background:#dfe3ea;color:#555}
+.srow details{margin-top:10px}.srow summary{cursor:pointer;color:var(--accent-d);font-weight:600;min-height:32px}
+.blk{margin-top:10px}.blk h4{margin:0 0 4px;font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}

@@ -15,11 +15,18 @@
     if (on) { btn.dataset.l = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="spin"></span> ' + label; }
     else { btn.innerHTML = btn.dataset.l || btn.innerHTML; btn.disabled = false; }
   }
-  const form = () => ({ citaCita: $('cita').value.trim(), sapaan: $('sapaan').value, teks: $('teks').value });
+  const form = () => ({ citaCita: $('cita').value.trim(), sapaan: sapaanValue(), teks: $('teks').value });
   const snapshot = () => JSON.stringify(form());
 
   // ---------- login ----------
   SAPAAN.forEach(s => $('sapaan').add(new Option(s, s)));
+  $('sapaan').add(new Option('Lainnya (tulis sendiri)', '__lain'));
+  function sapaanValue() { return $('sapaan').value === '__lain' ? $('sapaan-lain').value.trim() : $('sapaan').value; }
+  function setSapaan(v) {
+    v = v || 'Ayah dan Ibu';
+    if (SAPAAN.includes(v)) { $('sapaan').value = v; $('sapaan-lain').hidden = true; $('sapaan-lain').value = ''; }
+    else { $('sapaan').value = '__lain'; $('sapaan-lain').value = v; $('sapaan-lain').hidden = false; }
+  }
 
   async function loadNames() {
     if (!/^https:\/\//.test(GAS_URL)) { $('nama').innerHTML = '<option value="">URL server belum diisi</option>'; return; }
@@ -63,7 +70,7 @@
       const srv = p.updatedAt ? Date.parse(p.updatedAt) : 0;
       if (b && b.ts > srv && (b.citaCita !== f.citaCita || b.teks !== f.teks)) { f = b; S.dirty = true; }
     } catch (e) {}
-    $('cita').value = f.citaCita || ''; $('sapaan').value = f.sapaan || 'Ayah dan Ibu'; $('teks').value = f.teks || '';
+    $('cita').value = f.citaCita || ''; setSapaan(f.sapaan); $('teks').value = f.teks || '';
     $('hi').textContent = 'Halo, ' + S.profile.nama.split(' ')[0].toLowerCase().replace(/^./, c => c.toUpperCase()) + '!';
     S.undo = null; $('btn-undo').hidden = true;
     S.lastSent = S.dirty ? '' : snapshot();
@@ -100,7 +107,9 @@
     if (S.dirty) scheduleSave(3000);
   }
   ['cita', 'sapaan', 'teks'].forEach(id => $(id).addEventListener('input', onEdit));
-  $('sapaan').addEventListener('change', onEdit);
+  $('sapaan').addEventListener('change', () => { $('sapaan-lain').hidden = $('sapaan').value !== '__lain'; if (!$('sapaan-lain').hidden) $('sapaan-lain').focus(); onEdit(); });
+  $('sapaan-lain').addEventListener('input', onEdit);
+  document.querySelectorAll('.pill').forEach(b => b.onclick = () => { $('permintaan').value = b.dataset.p; });
 
   function scheduleSave(ms) { clearTimeout(S.timer); S.timer = setTimeout(save, ms); }
   async function save() {
@@ -130,8 +139,8 @@
     if (S.busy) return;
     clearTimeout(S.timer); await save();
     const before = $('teks').value;
-    S.busy = true; const btn = $('btn-ai'); setBusy(btn, true, 'AI sedang merapikan… ±5–10 detik'); $('btn-final').disabled = true;
-    const r = await API.call('generate', { token: S.token, gaya: $('gaya').value, teks: before, sapaan: $('sapaan').value },
+    S.busy = true; const btn = $('btn-ai'); setBusy(btn, true, 'AI sedang menulis… ±5–15 detik'); $('btn-final').disabled = true;
+    const r = await API.call('generate', { token: S.token, permintaan: $('permintaan').value.trim(), teks: before, sapaan: sapaanValue() },
       () => toast('Server sedang ramai, mencoba lagi…'));
     S.busy = false; setBusy(btn, false); $('btn-final').disabled = false;
     if (r.success) {
@@ -150,6 +159,7 @@
   // ---------- kirim final ----------
   $('btn-final').onclick = () => {
     const f = form(), err = $('m-err'); err.hidden = true;
+    if ($('sapaan').value === '__lain' && !f.sapaan) return toast('Tulis dulu pesan ini untuk siapa ya (mis. Bude).');
     if (f.citaCita.length < 3) return toast('Isi cita-citamu dulu ya (minimal 3 huruf).');
     if (words(f.teks) < MIN_KATA_FINAL) return toast('Pesanmu masih pendek. Minimal ' + MIN_KATA_FINAL + ' kata ya.');
     $('m-cita').textContent = 'Cita-cita: ' + f.citaCita + ' · Untuk: ' + f.sapaan;

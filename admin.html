@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#e0e5ec">
+<title>Dashboard Guru · Pesan 7B</title>
+<link rel="stylesheet" href="css/style.css?v=3">
+</head>
+<body>
+<main class="wrap wide">
+
+  <section id="g-login">
+    <div class="card center" style="max-width:420px;margin:8vh auto 0">
+      <div class="logo" aria-hidden="true">🧑‍🏫</div>
+      <h1>Dashboard Guru</h1>
+      <p class="sub">Pesan untuk Orang Tua · 7B</p>
+      <form id="gf-login" style="text-align:left">
+        <label for="gpw">Password guru</label>
+        <input id="gpw" type="password" autocomplete="off" required>
+        <p id="g-err" class="err" role="alert" hidden></p>
+        <button class="btn primary" id="g-btn" type="submit" style="width:100%;margin-top:18px">Masuk</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="g-main" hidden>
+    <header class="top">
+      <div><strong>Dashboard Guru · 7B</strong><div class="chip" id="g-upd">—</div></div>
+      <div class="row" style="margin:0">
+        <button class="btn small" id="g-refresh" type="button">↻ Muat ulang</button>
+        <button class="btn small" id="g-out" type="button">Keluar</button>
+      </div>
+    </header>
+
+    <div class="stats">
+      <div class="stat f"><b id="n-final">0</b>Final</div>
+      <div class="stat d"><b id="n-draft">0</b>Draft</div>
+      <div class="stat"><b id="n-belum">0</b>Belum mulai</div>
+    </div>
+
+    <div class="card">
+      <label for="g-tpl">Isi pesan pengingat WhatsApp</label>
+      <textarea id="g-tpl" rows="4" maxlength="600"></textarea>
+      <p class="hint">Gunakan <code>{nama}</code> untuk nama panggilan siswa dan <code>{link}</code> untuk alamat aplikasi.</p>
+      <p class="hint" id="g-fonnte"></p>
+      <div class="row">
+        <button class="btn primary" id="g-send-sel" type="button">🔔 Ingatkan yang ditandai (<span id="n-sel">0</span>)</button>
+        <button class="btn" id="g-send-all" type="button">🔔 Ingatkan semua yang belum Final</button>
+      </div>
+      <p id="g-res" class="hint" role="status"></p>
+    </div>
+
+    <div class="tools">
+      <button class="pill on" data-f="all" type="button">Semua</button>
+      <button class="pill" data-f="Belum" type="button">Belum mulai</button>
+      <button class="pill" data-f="Draft" type="button">Draft</button>
+      <button class="pill" data-f="Final" type="button">Final</button>
+      <span style="flex:1"></span>
+      <button class="pill" id="g-mark-open" type="button">Tandai semua yang belum Final</button>
+      <button class="pill" id="g-mark-none" type="button">Hapus tanda</button>
+    </div>
+
+    <div id="g-list"></div>
+  </section>
+</main>
+<div id="toast" class="toast" hidden></div>
+<script src="js/config.js?v=3"></script>
+<script src="js/api.js?v=3"></script>
+<script src="js/admin.js?v=3"></script>
+</body>
+</html>

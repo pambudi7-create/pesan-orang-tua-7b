@@ -22,3 +22,9 @@ Setup awal · Sinkronkan siswa dari SSO · Buka kunci siswa terpilih · Rekap st
 ## Catatan
 - Password siswa dibaca dari sheet `Siswa` SSO (tidak diubah/di-hash karena database bersama).
 - Tidak ada rahasia di repo. Kunci Gemini dan `SESSION_SECRET` ada di Script Properties.
+
+## Dashboard guru & pengingat WhatsApp (Fonnte)
+- Alamat dashboard: `.../admin.html` (tidak ditautkan dari halaman siswa).
+- Atur password guru: spreadsheet → **Pesan 7B → Atur password guru** (disimpan sebagai hash, bukan di repo).
+- Atur token Fonnte: **Pesan 7B → Atur token Fonnte** (token device dari fonnte.com). Pengingat dikirim ke nomor `No_WA` di database SSO, bertahap (jeda 3–6 detik).
+- Setiap kali kode `gas/Kode.gs` berubah: tempel ulang lalu **Deploy → Manage deployments → New version**. Jika `js/*.js` atau `css/*` berubah, naikkan angka `?v=` di `index.html` dan `admin.html`.
